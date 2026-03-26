@@ -1,0 +1,116 @@
+{
+  "artifact_type": "charter",
+  "version": "1.0",
+  "title": "Chart Rendering API & Visual Reporting OS",
+  "vision": "Deliver a unified, self-contained web platform that serves as the infrastructure layer for generating charts, dashboards, PDFs, and branded data visuals anywhere \u2014 via API or no-code workflows \u2014 replacing fragmented charting tools with a single visual reporting operating system that can be deployed as a single static HTML file and used by developers, analysts, and non-technical users alike.",
+  "objectives": [
+    "Build a single-page, self-contained web tool (HTML/CSS/JS) that renders charts and visual reports entirely client-side with zero server-side dependencies",
+    "Provide an interactive API playground that lets users define chart configurations in JSON, preview rendered output in real time, and copy generated API-style URLs or embed snippets",
+    "Support at least 6 chart types (bar, line, pie, area, scatter, radar) with full customization of colors, labels, legends, axis formatting, and responsive sizing",
+    "Enable one-click export of generated visuals to PNG, SVG, and PDF formats directly from the browser without any server round-trip",
+    "Implement a no-code workflow interface featuring template selection, tabular data input with paste-from-spreadsheet support, and one-click report generation",
+    "Provide a white-label branding panel allowing users to set custom color palettes, upload or link a logo, and choose from a curated font list \u2014 applied consistently across all chart and report outputs",
+    "Bundle at least 3 ready-to-use report templates (executive summary, KPI dashboard, and data comparison report) that combine multiple chart types into a cohesive branded layout",
+    "Include comprehensive on-page usage instructions, annotated example configurations, and contextual tooltips so a first-time user can generate a chart within 2 minutes",
+    "Ensure the tool works as a static file served at any path URL, requiring no database, authentication, or build step"
+  ],
+  "stakeholders": [
+    {
+      "role": "Product Manager",
+      "responsibilities": [
+        "Define feature scope, acceptance criteria, and prioritization of chart types and export formats",
+        "Validate charter objectives against target user needs (developers embedding charts, analysts creating reports, non-technical users generating visuals)",
+        "Accept or reject delivered increments based on success criteria"
+      ]
+    },
+    {
+      "role": "Architect",
+      "responsibilities": [
+        "Design the single-page application architecture including module structure, state management, and rendering pipeline",
+        "Select and evaluate client-side charting libraries (e.g., Chart.js) and PDF generation libraries (e.g., jsPDF, html2canvas)",
+        "Define the data flow for JSON-based API simulation, template rendering engine, and multi-format export pipelines",
+        "Ensure the architecture supports future extensibility (new chart types, additional export formats) without structural changes"
+      ]
+    },
+    {
+      "role": "Frontend Developer",
+      "responsibilities": [
+        "Implement the complete self-contained HTML/CSS/JS application with clean, maintainable code",
+        "Integrate the charting library and build the rendering layer for all supported chart types",
+        "Build the no-code UI including the template engine, data input grid, branding panel, and export functionality",
+        "Optimize performance for rendering complex charts and large datasets in the browser"
+      ]
+    },
+    {
+      "role": "QA / Reviewer",
+      "responsibilities": [
+        "Verify chart rendering accuracy, visual fidelity, and data correctness across all 6+ chart types",
+        "Test export outputs (PNG, SVG, PDF) for resolution quality, branding consistency, and file integrity",
+        "Validate static-file deployment at various path URLs and confirm cross-browser compatibility",
+        "Review on-page documentation for clarity, completeness, and first-time-user accessibility"
+      ]
+    },
+    {
+      "role": "End User",
+      "responsibilities": [
+        "Provide feedback on usability, chart quality, and export output",
+        "Report bugs, missing chart types, or unclear documentation"
+      ]
+    }
+  ],
+  "success_criteria": [
+    "Application loads and functions fully from a single static HTML file with no server-side dependencies, database, or authentication",
+    "Users can configure and render at least 6 chart types (bar, line, pie, area, scatter, radar) via intuitive on-page controls with real-time preview",
+    "Charts and reports can be exported to PNG (\u22652x resolution), SVG (vector-clean), and PDF (multi-page capable) formats directly from the browser",
+    "A simulated API interface accepts JSON chart definitions, validates input with helpful error messages, and returns rendered previews instantly",
+    "At least 3 pre-built report templates are available and each produces a polished, multi-chart branded layout suitable for professional use",
+    "Branding customization (color palette, logo, font family) is fully functional and consistently reflected across all chart renders, templates, and exported files",
+    "On-page documentation includes a quick-start guide, annotated JSON examples, and contextual help \u2014 enabling a first-time user to generate and export a chart within 2 minutes",
+    "The tool renders correctly and performs smoothly in the latest two versions of Chrome, Firefox, Safari, and Edge",
+    "Embeddable output snippets (iframe markup, image URLs, or data URIs) are generated for each chart to support integration into emails, SaaS products, and internal tools",
+    "Page load time is under 3 seconds on a standard broadband connection with all libraries loaded"
+  ],
+  "constraints": [
+    "Budget must not exceed $0.50 USD for all computational resources consumed during development",
+    "Implementation must complete within a 300-second execution window per build cycle",
+    "Must be a single-page web tool \u2014 self-contained HTML, CSS, and JS in one file with no build toolchain required",
+    "No external database, authentication service, or server-side runtime is permitted",
+    "Must be deployable as a static file served at any arbitrary path URL without configuration",
+    "No third-party SaaS dependencies at runtime; all libraries must be bundled inline or loaded from widely-available public CDNs (e.g., cdnjs, unpkg)",
+    "The HTML file size should remain under 2 MB to ensure fast delivery and caching"
+  ],
+  "assumptions": [
+    {
+      "assumption": "A client-side charting library is acceptable for all chart rendering needs",
+      "default": "Chart.js v4+ loaded from a public CDN (cdnjs or unpkg) provides sufficient chart type coverage and customization"
+    },
+    {
+      "assumption": "PDF generation can be handled entirely in the browser without server-side rendering",
+      "default": "Use jsPDF combined with html2canvas to capture styled DOM elements and produce multi-page PDF exports"
+    },
+    {
+      "assumption": "API mode is simulated client-side rather than requiring a live backend server",
+      "default": "JSON input is parsed in-browser, validated against a schema, and rendered to canvas/SVG with error feedback for malformed input"
+    },
+    {
+      "assumption": "White-label branding is limited to visual theming rather than full multi-tenant configuration",
+      "default": "Provide a branding panel with hex color pickers for primary/secondary/accent colors, a logo URL input with preview, and a dropdown of 10+ web-safe and Google Fonts"
+    },
+    {
+      "assumption": "Report templates are predefined and bundled within the HTML file rather than user-created",
+      "default": "Include 3 built-in templates \u2014 executive summary (narrative + charts), KPI dashboard (metric cards + sparklines), and data comparison report (side-by-side charts with tables)"
+    },
+    {
+      "assumption": "Target browsers support modern JavaScript and rendering APIs",
+      "default": "Support latest two versions of Chrome, Firefox, Safari, and Edge; assume ES6+, Canvas API, Blob API, and CSS Grid support are available"
+    },
+    {
+      "assumption": "Users will provide their own data rather than connecting to external data sources",
+      "default": "Data input is manual via JSON editor, paste-from-clipboard table parser, or form-based entry \u2014 no live database or API connectors are included"
+    },
+    {
+      "assumption": "The tool is intended for moderate data volumes typical of business reporting",
+      "default": "Optimize for datasets up to 10,000 data points per chart; larger datasets may degrade rendering performance"
+    }
+  ]
+}

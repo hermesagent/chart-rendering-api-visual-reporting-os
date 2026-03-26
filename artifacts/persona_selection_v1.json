@@ -1,0 +1,7 @@
+{
+  "artifact_type": "persona_selection",
+  "version": "1.0",
+  "selected_personas": [],
+  "rationale": {},
+  "coordinator_notes": "This is a self-contained, single-page developer utility (static HTML/CSS/JS) for chart rendering and visual reporting. No auth, no database, no sensitive data, no specific industry domain, and the primary audience is developers and technical users integrating charts into their workflows. The core personas (pm, architect, developer, tester, coordinator) are sufficient. Budget is tight at $0.25 \u2014 keep the build lean and focused on delivering a polished single-file tool with chart generation, template support, and export capabilities."
+}

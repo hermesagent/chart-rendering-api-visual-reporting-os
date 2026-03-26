@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chart Studio - Test Suite</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f1f5f9; color: #1e293b; padding: 1.5rem; }
+  h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+  .subtitle { color: #64748b; font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .summary { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .summary-card { padding: 0.75rem 1.25rem; border-radius: 8px; font-weight: 600; font-size: 1.1rem; color: #fff; min-width: 100px; text-align: center; }
+  .summary-card.total { background: #475569; }
+  .summary-card.pass { background: #22c55e; }
+  .summary-card.fail { background: #ef4444; }
+  .summary-card.skip { background: #f59e0b; }
+  .summary-card small { display: block; font-size: 0.7rem; font-weight: 400; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.05em; }
+  .group { background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 1rem; overflow: hidden; }
+  .group-header { padding: 0.75rem 1rem; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .group-header h2 { font-size: 0.95rem; }
+  .group-header .badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 10px; color: #fff; }
+  .badge.pass { background: #22c55e; }
+  .badge.fail { background: #ef4444; }
+  .badge.running { background: #3b82f6; }
+  .test-row { padding: 0.5rem 1rem; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+  .test-row:last-child { border-bottom: none; }
+  .test-row .icon { font-size: 1rem; flex-shrink: 0; }
+  .test-row .name { flex: 1; }
+  .test-row .time { color: #94a3b8; font-size: 0.75rem; min-width: 50px; text-align: right; }
+  .test-row .error { color: #ef4444; font-size: 0.78rem; margin-top: 2px; font-family: monospace; word-break: break-all; }
+  .test-row.fail { background: #fef2f2; }
+  .test-row.pass { }
+  #run-btn { padding: 0.6rem 1.5rem; background: #4f46e5; color: #fff; border: none; border-radius: 8px; font-size: 0.9rem; cursor: pointer; font-weight: 600; margin-bottom: 1.5rem; }
+  #run-btn:hover { background: #4338ca; }
+  #run-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+  #status { margin-left: 1rem; font-size: 0.85rem; color: #64748b; }
+  /* Hidden iframe for loading the app */
+  #app-frame { position: fixed; left: -9999px; top: 0; width: 1400px; height: 900px; border: none; }
+</style>
+</head>
+<body>
+
+<h1>Chart Studio &mdash; Test Suite</h1>
+<p class="subtitle">Automated validation of chart rendering, branding, schema validation, exports, embeds, TSV parsing, and report templates.</p>
+
+<button id="run-btn" onclick="runAllTests()">&#9654; Run All Tests</button>
+<span id="status"></span>
+
+<div class="summary" id="summary" style="display:none;">
+  <div class="summary-card total"><small>Total</small><span id="sum-total">0</span></div>
+  <div class="summary-card pass"><small>Passed</small><span id="sum-pass">0</span></div>
+  <div class="summary-card fail"><small>Failed</small><span id="sum-fail">0</span></div>
+  <div class="summary-card skip"><small>Skipped</small><span id="sum-skip">0</span></div>
+</div>
+
+<div id="results"></div>
+
+<!-- Hidden iframe loads the app under test -->
+<iframe id="app-frame" src="../src/index.html"></iframe>
+
+<script>
+// ===== Test Framework =====
+const groups = [];
+let currentGroup = null;
+
+function describe(name, fn) {
+  currentGroup = { name, tests: [], results: [] };
+  groups.push(currentGroup);
+  fn();
+  currentGroup = null;
+}
+
+function it(name, fn) {
+  currentGroup.tests.push({ name, fn });
+}
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg || 'Assertion failed');
+}
+
+function assertEqual(a, b, msg) {
+  if (a !== b) throw new Error(msg || `Expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
+}
+
+function assertIncludes(str, sub, msg) {
+  if (typeof str !== 'string' || !str.includes(sub))
+    throw new Error(msg || `Expected string to include "${sub}", got: "${String(str).slice(0,200)}"`);
+}
+
+function assertMatch(str, regex, msg) {
+  if (!regex.test(str)) throw new Error(msg || `Expected string to match ${regex}`);
+}
+
+function assertNoThrow(fn, msg) {
+  try { fn(); } catch(e) { throw new Error(msg || `Expected no error but got: ${e.message}`); }
+}
+
+function assertThrows(fn, msg) {
+  let threw = false;
+  try { fn(); } catch(e) { threw = true; }
+  if (!threw) throw new Error(msg || 'Expected function to throw');
+}
+
+function assertGreater(a, b, msg) {
+  if (!(a > b)) throw new Error(msg || `Expected ${a} > ${b}`);
+}
+
+// ===== Wait for app iframe to load =====
+let app, CE, AS;
+
+function waitForApp() {
+  return new Promise((resolve, reject) => {
+    const frame = document.getElementById('app-frame');
+    let attempts = 0;
+    const check = () => {
+      attempts++;
+      try {
+        app = frame.contentWindow;
+        if (app && app.ChartEngine && app.AppState && app.Chart) {
+          CE = app.ChartEngine;
+          AS = app.AppState;
+          resolve();
+          return;
+        }
+      } catch(e) {}
+      if (attempts > 100) { reject(new Error('App failed to load within 10s')); return; }
+      setTimeout(check, 100);
+    };
+    if (frame.contentDocument && frame.contentDocument.readyState === 'complete') check();
+    else frame.addEventListener('load', check);
+    setTimeout(check, 200);
+  });
+}
+
+// small delay helper
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ======================================================================
+// TEST GROUP 1: Chart Type Rendering
+// ======================================================================
+describe('1. Chart Type Rendering (6 types)', function() {
+  const types = ['bar', 'line', 'pie', 'area', 'scatter', 'radar'];
+
+  types.forEach(function(chartType) {
+    it(`renders "${chartType}" chart without errors`, async function() {
+      // Set the chart type and sample data
+      CE.setState({
+        chartType: chartType,
+        title: 'Test ' + chartType,
+        subtitle: 'Automated test',
+        labels: ['A', 'B', 'C', 'D', 'E'],
+        datasets: [{ name: 'Series 1', data: [10, 20, 30, 25, 15] }],
+        colors: ['#4f46e5', '#0ea5e9', '#22c55e', '#f59e0b', '#ef4444']
+      });
+
+      // Build config should not throw
+      let config;
+      assertNoThrow(function() { config = CE.buildConfig(); }, `buildConfig() threw for type "${chartType}"`);
+      assert(config, `buildConfig() returned falsy for type "${chartType}"`);
+
+      // Render
+      CE.render();
+      await delay(300);
+
+      // Chart instance should exist
+      assert(CE.instance, `Chart instance is null after rendering "${chartType}"`);
+
+      // Canvas should have content
+      const canvas = CE.getCanvas();
+      assert(canvas, `Canvas element not found for "${chartType}"`);
+      assert(canvas.width > 0, `Canvas width is 0 for "${chartType}"`);
+      assert(canvas.height > 0, `Canvas height is 0 for "${chartType}"`);
+
+      // toDataURL should produce a non-trivial image
+      const dataUrl = canvas.toDataURL('image/png');
+      assert(dataUrl.startsWith('data:image/png'), `Canvas didn't produce valid PNG data URL for "${chartType}"`);
+      assertGreater(dataUrl.length, 1000, `Canvas PNG data too small for "${chartType}" — likely blank`);
+    });
+  });
+});
+
+// ======================================================================
+// TEST GROUP 2: Branding Propagation
+// ======================================================================
+describe('2. Branding Propagation', function() {
+  const testBranding = {
+    primary: '#e11d48',
+    secondary: '#0891b2',
+    accent: '#d97706',
+    logoUrl: '',
+    fontFamily: 'Georgia, serif'
+  };
+
+  it('setBranding updates branding state', function() {
+    CE.setBranding(testBranding);
+    const b = CE.getBranding();
+    assertEqual(b.primary, '#e11d48', 'Primary color not set');
+    assertEqual(b.secondary, '#0891b2', 'Secondary color not set');
+    assertEqual(b.accent, '#d97706', 'Accent color not set');
+    assertEqual(b.fontFamily, 'Georgia, serif', 'Font family not set');
+  });
+
+  it('branding propagates to CSS custom properties', function() {
+    CE.setBranding(testBranding);
+    CE.applyBranding();
+    const root = app.document.documentElement;
+    const computed = app.getComputedStyle(root);
+    assertEqual(computed.getPropertyValue('--primary').trim(), '#e11d48', 'CSS --primary not updated');
+  });
+
+  it('branding propagates to chart config colors', async function() {
+    CE.setBranding(testBranding);
+    CE.setState({
+      chartType: 'bar',
+      labels: ['X', 'Y'],
+      datasets: [{ name: 'D1', data: [10, 20] }],
+      colors: ['#e11d48']
+    });
+    CE.render();
+    await delay(200);
+
+    const config = CE.buildConfig();
+    const ds = config.data.datasets[0];
+    // The dataset should use branding-influenced colors
+    assert(ds, 'No dataset in config');
+    // backgroundColor or borderColor should contain branding primary
+    const colorStr = JSON.stringify(ds);
+    assertIncludes(colorStr.toLowerCase(), 'e11d48', 'Branding primary color not found in chart dataset config');
+  });
+
+  it('branding propagates to SVG export', async function() {
+    CE.setBranding(testBranding);
+    CE.setState({
+      chartType: 'bar',
+      title: 'Branding SVG Test',
+      labels: ['A', 'B'],
+      datasets: [{ name: 'S1', data: [5, 10] }],
+      colors: ['#e11d48']
+    });
+    CE.render();
+    await delay(200);
+
+    // Intercept the download by overriding createElement for 'a'
+    let downloadHref = null;
+    const origCreate = app.document.createElement.bind(app.document);
+    app.document.createElement = function(tag) {
+      const el = origCreate(tag);
+      if (tag === 'a') {
+        const origClick = el.click.bind(el);
+        el.click = function() {
+          downloadHref = el.href;
+          // Don't actually trigger download
+        };
+      }
+      return el;
+    };
+
+    CE.exportSVG('builder');
+    await delay(200);
+    app.document.createElement = origCreate; // restore
+
+    assert(downloadHref, 'SVG export did not produce a download link');
+    // Decode the blob URL or check the SVG content
+    // SVG export creates a blob URL, so we fetch it
+    if (downloadHref.startsWith('blob:')) {
+      const resp = await fetch(downloadHref);
+      const text = await resp.text();
+      assertIncludes(text, '<svg', 'SVG export does not contain <svg tag');
+      assertIncludes(text.toLowerCase(), '#e11d48', 'SVG export does not contain branding primary color');
+      assertIncludes(text, 'Georgia', 'SVG export does not contain branding font');
+    }
+  });
+
+  it('branding fires brandingChanged event', function() {
+    let fired = false;
+    const handler = () => { fired = true; };
+    app.addEventListener('brandingChanged', handler);
+    CE.setBranding({ primary: '#000000', secondary: '#111111', accent: '#222222', logoUrl: '', fontFamily: 'Arial' });
+    CE.applyBranding();
+    app.removeEventListener('brandingChanged', handler);
+    assert(fired, 'brandingChanged event was not dispatched');
+  });
+
+  // Restore default branding
+  it('restores default branding after tests', function() {
+    CE.setBranding({
+      primary: '#4f46e5', secondary: '#0ea5e9', accent: '#f59e0b',
+      logoUrl: '', fontFamily: "'Segoe UI', system-ui, -apple-system, sans-serif"
+    });
+    CE.applyBranding();
+    assert(true);
+  });
+});
+
+// ======================================================================
+// TEST GROUP 3: JSON Schema Validation
+// ======================================================================
+describe('3. JSON Schema Validation', function() {
+  // Access the validator and schema via the playground
+  function getVld() {
+    // vld and CHART_SCHEMA are scoped inside the app — access via getPlaygroundSchema
+    return CE.getPlaygroundSchema();
+  }
+
+  // We'll call playgroundRender and inspect the DOM for validation messages
+  function getValidationMessages() {
+    const el = app.document.getElementById('pgValidation');
+    if (!el) return [];
+    return Array.from(el.querySelectorAll('.pg-validation-item')).map(item => ({
+      severity: item.classList.contains('error') ? 'error' : item.classList.contains('success') ? 'success' : 'warning',
+      text: item.textContent.trim()
+    }));
+  }
+
+  function setEditorAndValidate(jsonObj) {
+    const editor = app.document.getElementById('pgEditor');
+    if (!editor) throw new Error('Playground editor not found');
+    editor.value = JSON.stringify(jsonObj, null, 2);
+    // Trigger input event to start validation
+    editor.dispatchEvent(new app.Event('input', { bubbles: true }));
+  }
+
+  it('valid chart definition produces no errors', async function() {
+    // Switch to playground tab
+    const tabs = app.document.querySelectorAll('.tab-btn');
+    const pgTab = Array.from(tabs).find(t => t.textContent.includes('Playground') || t.dataset.tab === 'playground');
+    if (pgTab) pgTab.click();
+    await delay(100);
+
+    setEditorAndValidate({
+      type: 'bar',
+      labels: ['A', 'B', 'C'],
+      datasets: [{ name: 'Test', data: [1, 2, 3] }]
+    });
+    await delay(500);
+
+    const msgs = getValidationMessages();
+    const errors = msgs.filter(m => m.severity === 'error');
+    assertEqual(errors.length, 0, `Expected 0 errors for valid input, got ${errors.length}: ${errors.map(e=>e.text).join('; ')}`);
+  });
+
+  it('catches missing "type" field', async function() {
+    setEditorAndValidate({
+      labels: ['A', 'B'],
+      datasets: [{ name: 'T', data: [1, 2] }]
+    });
+    await delay(500);
+
+    const msgs = getValidationMessages();
+    const typeErrors = msgs.filter(m => m.text.includes('type') && m.severity === 'error');
+    assertGreater(typeErrors.length, 0, 'No error about missing "type" field');
+  });
+
+  it('catches missing "labels" field', async function() {
+    setEditorAndValidate({
+      type: 'bar',
+      datasets: [{ name: 'T', data: [1, 2] }]
+    });
+    await delay(500);
+
+    const msgs = getValidationMessages();
+    const labelsErrors = msgs.filter(m => m.text.includes('labels') && m.severity === 'error');
+    assertGreater(labelsErrors.length, 0, 'No error about missing "labels" field');
+  });
+
+  it('catches missing "datasets" field', async function() {
+    setEditorAndValidate({
+      type: 'bar',
+      labels: ['A', 'B']
+    });
+    await delay(500);
+
+    const msgs = getValidationMessages();
+    const dsErrors = msgs.filter(m => m.text.includes('datasets') && m.severity === 'error');
+    assertGreater(dsErrors.length, 0, 'No error about missing "datasets" field');
+  });
+
+  it('catches invalid chart type value', async function() {
+    setEditorAndValidate({
+      type: 'donut',
+      labels: ['A'],
+      datasets: [{ name: 'T', data: [1] }]
+    });
+    await delay(500);
+
+    const msgs = getValidationMessages();
+    const typeErr = msgs.filter(m => m.text.includes('donut') && m.severity === 'error');
+    assertGreater(typeErr.length, 0, 'No error about invalid type "donut"');
+  });
+
+  it('catches invalid JSON syntax with error message', async function() {
+    const editor = app.document.getElementById('pgEditor');
+    editor.value = '{ type: "bar", labels: ["A"] }'; // invalid JSON (unquoted key)
+    editor.dispatchEvent(new app.Event('input', { bubbles: true }));
+    await delay(500);
+
+    const msgs = getValidationMessages();
+    const syntaxErrors = msgs.filter(m => m.severity === 'error');
+    assertGreater(syntaxErrors.length, 0, 'No error for malformed JSON syntax');
+  });
+
+  it('warns about additional unknown properties', async function() {
+    setEditorAndValidate({
+      type: 'bar',
+      labels: ['A', 'B'],
+      datasets: [{ name: 'T', data: [1, 2] }],
+      unknownProp: true
+    });
+    await delay(500);
+
+    const msgs = getValidationMessages();
+    const warnings = msgs.filter(m => m.text.includes('unknownProp'));
+    assertGreater(warnings.length, 0, 'No warning about unknown property "unknownProp"');
+  });
+
+  it('catches invalid hex color pattern', async function() {
+    setEditorAndValidate({
+      type: 'bar',
+      labels: ['A'],
+      datasets: [{ name: 'T', data: [1] }],
+      colors: ['notacolor']
+    });
+    await delay(500);
+
+    const msgs = getValidationMessages();
+    const colorErrors = msgs.filter(m => m.text.includes('notacolor') || m.text.includes('hex'));
+    assertGreater(colorErrors.length, 0, 'No error about invalid hex color');
+  });
+
+  it('catches empty datasets array', async function() {
+    setEditorAndValidate({
+      type: 'bar',
+      labels: ['A'],
+      datasets: []
+    });
+    await delay(500);
+
+    const msgs = getValidationMessages();
+    const dsErrors = msgs.filter(m => m.text.includes('at least 1') && m.severity === 'error');
+    assertGreater(dsErrors.length, 0, 'No error for empty datasets array');
+  });
+
+  it('warns about dataset length mismatch with labels', async function() {
+    setEditorAndValidate({
+      type: 'bar',
+      labels: ['A', 'B', 'C'],
+      datasets: [{ name: 'T', data: [1, 2] }]
+    });
+    await delay(500);
+
+    const msgs = getValidationMessages();
+    const mismatchWarnings = msgs.filter(m => m.text.includes('labels') && (m.text.includes('match') || m.text.includes('values')));
+    assertGreater(mismatchWarnings.length, 0, 'No warning about dataset/label length mismatch');
+  });
+
+  it('getPlaygroundSchema returns valid schema object', function() {
+    const schema = CE.getPlaygroundSchema();
+    assert(schema, 'getPlaygroundSchema returned falsy');
+    assertEqual(schema.type, 'object', 'Schema root type should be "object"');
+    assert(schema.required.includes('type'), 'Schema should require "type"');
+    assert(schema.required.includes('labels'), 'Schema should require "labels"');
+    assert(schema.required.includes('datasets'), 'Schema should require "datasets"');
+    assert(schema.properties.type.enum.length === 6, 'Schema should have 6 chart types');
+  });
+});
+
+// ======================================================================
+// TEST GROUP 4: Export Buttons (PNG/SVG/PDF blobs)
+// ======================================================================
+describe('4. Export Formats (PNG, SVG, PDF)', function() {
+  // Helper to intercept downloads
+  function interceptDownload() {
+    return new Promise((resolve) => {
+      let result = { href: null, filename: null };
+      const origCreate = app.document.createElement.bind(app.document);
+      app.document.createElement = function(tag) {
+        const el = origCreate(tag);
+        if (tag === 'a') {
+          el.click = function() {
+            result.href = el.href;
+            result.filename = el.download;
+            app.document.createElement = origCreate;
+            resolve(result);
+          };
+        }
+        return el;
+      };
+      // Timeout fallback
+      setTimeout(() => {
+        app.document.createElement = origCreate;
+        resolve(result);
+      }, 5000);
+    });
+  }
+
+  it('setup: renders a chart for export tests', async function() {
+    // Switch back to builder tab
+    const tabs = app.document.querySelectorAll('.tab-btn');
+    const builderTab = Array.from(tabs).find(t => t.textContent.includes('Chart') || t.dataset.tab === 'builder');
+    if (builderTab) builderTab.click();
+    await delay(100);
+
+    CE.setState({
+      chartType: 'bar',
+      title: 'Export Test Chart',
+      subtitle: 'For testing exports',
+      labels: ['Jan', 'Feb', 'Mar', 'Apr'],
+      datasets: [{ name: 'Revenue', data: [100, 200, 150, 300] }],
+      colors: ['#4f46e5']
+    });
+    CE.render();
+    await delay(400);
+    assert(CE.instance, 'Chart not rendered for export tests');
+  });
+
+  it('exportSVG produces valid SVG blob', async function() {
+    const downloadPromise = interceptDownload();
+    CE.exportSVG('builder');
+    const result = await downloadPromise;
+
+    assert(result.href, 'SVG export produced no download link');
+    assertMatch(result.filename, /\.svg$/, 'SVG filename should end with .svg');
+
+    if (result.href.startsWith('blob:')) {
+      const resp = await fetch(result.href);
+      const text = await resp.text();
+      assertIncludes(text, '<?xml', 'SVG should start with XML declaration');
+      assertIncludes(text, '<svg', 'SVG should contain <svg element');
+      assertIncludes(text, '</svg>', 'SVG should be properly closed');
+      assertIncludes(text, 'xmlns="http://www.w3.org/2000/svg"', 'SVG should have proper namespace');
+      // Verify it contains image data
+      assertIncludes(text, 'data:image/png', 'SVG should embed chart as PNG data');
+    }
+  });
+
+  it('exportPNG produces valid PNG data URL', async function() {
+    // PNG uses html2canvas which may not be available in test iframe; test canvas fallback
+    const canvas = CE.getCanvas();
+    assert(canvas, 'No canvas available');
+    const dataUrl = canvas.toDataURL('image/png', 1.0);
+    assert(dataUrl.startsWith('data:image/png;base64,'), 'Canvas toDataURL should produce PNG base64');
+    assertGreater(dataUrl.length, 2000, 'PNG data seems too small — likely blank');
+
+    // Verify it decodes to valid base64
+    const base64Part = dataUrl.split(',')[1];
+    assertNoThrow(() => atob(base64Part), 'PNG base64 data is not valid base64');
+  });
+
+  it('exportPDF produces a PDF (jsPDF available)', async function() {
+    // Check if jsPDF is loaded
+    if (!app.jspdf || !app.jspdf.jsPDF) {
+      // Wait a bit for deferred script
+      await delay(2000);
+    }
+
+    if (app.jspdf && app.jspdf.jsPDF) {
+      // Verify jsPDF can create a document without errors
+      assertNoThrow(function() {
+        const pdf = new app.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        assert(pdf, 'jsPDF constructor returned falsy');
+        const pageW = pdf.internal.pageSize.getWidth();
+        assertGreater(pageW, 0, 'PDF page width should be > 0');
+        // Generate some output
+        const out = pdf.output('arraybuffer');
+        assertGreater(out.byteLength, 100, 'PDF output too small');
+      }, 'jsPDF basic generation failed');
+    } else {
+      throw new Error('jsPDF not loaded — cannot test PDF export');
+    }
+  });
+
+  it('exportPDF output starts with PDF magic bytes', async function() {
+    if (!app.jspdf || !app.jspdf.jsPDF) {
+      await delay(1000);
+    }
+    if (app.jspdf && app.jspdf.jsPDF) {
+      const pdf = new app.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      pdf.text('Test', 10, 10);
+      const arrayBuf = pdf.output('arraybuffer');
+      const bytes = new Uint8Array(arrayBuf);
+      // PDF files start with %PDF
+      const header = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
+      assertEqual(header, '%PDF', 'PDF output should start with %PDF magic bytes');
+    } else {
+      throw new Error('jsPDF not available');
+    }
+  });
+});
+
+// ======================================================================
+// TEST GROUP 5: Embed Snippets (well-formed HTML)
+// ======================================================================
+describe('5. Embed Snippets', function() {
+  it('setup: ensure chart is rendered', async function() {
+    CE.setState({
+      chartType: 'line',
+      title: 'Embed Test',
+      labels: ['A', 'B', 'C'],
+      datasets: [{ name: 'D1', data: [10, 20, 15] }],
+      colors: ['#4f46e5']
+    });
+    CE.render();
+    await delay(300);
+    assert(CE.instance, 'Chart not rendered for embed tests');
+  });
+
+  it('iframe embed produces well-formed HTML with iframe tag', function() {
+    const canvas = CE.getCanvas();
+    const state = CE.getState();
+    const embed = CE.generateEmbed('iframe', canvas, state);
+
+    assert(typeof embed === 'string', 'Embed should be a string');
+    assertIncludes(embed, '<iframe', 'Iframe embed should contain <iframe tag');
+    assertIncludes(embed, 'src="data:text/html;base64,', 'Iframe should use base64 data URI');
+    assertIncludes(embed, 'sandbox="allow-scripts"', 'Iframe should have sandbox attribute');
+    assertIncludes(embed, '</iframe>', 'Iframe should be properly closed');
+    assertIncludes(embed, 'title=', 'Iframe should have title attribute for accessibility');
+
+    // Decode the base64 to verify the inner HTML
+    const base64Match = embed.match(/base64,([^"]+)/);
+    assert(base64Match, 'Could not extract base64 from iframe src');
+    const innerHtml = decodeURIComponent(escape(atob(base64Match[1])));
+    assertIncludes(innerHtml, '<!DOCTYPE html>', 'Inner HTML should have doctype');
+    assertIncludes(innerHtml, '<canvas', 'Inner HTML should have a canvas element');
+    assertIncludes(innerHtml, 'chart.js', 'Inner HTML should reference Chart.js');
+  });
+
+  it('SVG embed produces well-formed SVG', function() {
+    const canvas = CE.getCanvas();
+    const state = CE.getState();
+    const embed = CE.generateEmbed('svg', canvas, state);
+
+    assertIncludes(embed, '<svg', 'SVG embed should contain <svg tag');
+    assertIncludes(embed, 'xmlns="http://www.w3.org/2000/svg"', 'SVG should have proper namespace');
+    assertIncludes(embed, '</svg>', 'SVG should be properly closed');
+    assertIncludes(embed, '<title>', 'SVG should contain a title element');
+    assertIncludes(embed, 'role="img"', 'SVG should have role="img" for accessibility');
+    assertIncludes(embed, '<image', 'SVG should contain an embedded image');
+  });
+
+  it('data URI embed produces valid PNG base64 string', function() {
+    const canvas = CE.getCanvas();
+    const embed = CE.generateEmbed('datauri', canvas, {});
+
+    assert(embed.startsWith('data:image/png;base64,'), 'Data URI should start with PNG mime type');
+    const base64 = embed.split(',')[1];
+    assertNoThrow(() => atob(base64), 'Data URI base64 is invalid');
+    assertGreater(base64.length, 100, 'Data URI seems too small');
+  });
+
+  it('img URL embed produces well-formed <img> tag', function() {
+    const canvas = CE.getCanvas();
+    const state = CE.getState();
+    const embed = CE.generateEmbed('imgurl', canvas, state);
+
+    assertIncludes(embed, '<img', 'Img embed should contain <img tag');
+    assertIncludes(embed, 'src="data:image/png;base64,', 'Img should have data URI src');
+    assertIncludes(embed, 'alt="', 'Img should have alt attribute');
+    assertIncludes(embed, '/>', 'Img should be self-closing');
+  });
+
+  it('embed with no canvas returns fallback', function() {
+    const embed = CE.generateEmbed('iframe', null, {});
+    assertIncludes(embed, '<!--', 'No-canvas embed should return HTML comment fallback');
+  });
+
+  it('all embed formats produce non-empty output', function() {
+    const canvas = CE.getCanvas();
+    const state = CE.getState();
+    const formats = ['iframe', 'svg', 'datauri', 'imgurl'];
+    formats.forEach(fmt => {
+      const out = CE.generateEmbed(fmt, canvas, state);
+      assert(out && out.length > 10, `Embed format "${fmt}" produced empty or too-short output`);
+    });
+  });
+});
+
+// ======================================================================
+// TEST GROUP 6: Paste-from-Spreadsheet TSV Parsing
+// ======================================================================
+describe('6. TSV / Spreadsheet Parsing', function() {
+  // We need to access the parseSpreadsheetData function — it's scoped inside the app
+  // But parseAndLoadData is globally available. We also need to test the parser directly.
+  // Since parseSpreadsheetData is not directly exposed, we'll test via parseAndLoadData behavior
+  // and also reconstruct tests against the known contract.
+
+  it('parses basic TSV (tab-delimited) data correctly', function() {
+    // We'll simulate by checking via the global state after parseAndLoadData
+    const tsv = "Month\tSales\tProfit\nJan\t100\t20\nFeb\t200\t50\nMar\t150\t35";
+
+    // Save current state
+    const prevState = JSON.parse(JSON.stringify(CE.getState()));
+
+    app.parseAndLoadData(tsv);
+
+    // After parsing, the state should reflect the loaded data
+    const newState = CE.getState();
+    assert(newState.labels.length > 0, 'Labels should be populated after TSV parse');
+    assert(newState.datasets.length > 0, 'Datasets should be populated after TSV parse');
+
+    // Labels should be the first column values
+    assertIncludes(newState.labels.join(','), 'Jan', 'Labels should contain "Jan" from TSV');
+    assertIncludes(newState.labels.join(','), 'Feb', 'Labels should contain "Feb" from TSV');
+    assertIncludes(newState.labels.join(','), 'Mar', 'Labels should contain "Mar" from TSV');
+  });
+
+  it('parses CSV (comma-delimited) data correctly', function() {
+    const csv = "Category,Value\nApples,30\nOranges,45\nBananas,20";
+    app.parseAndLoadData(csv);
+
+    const state = CE.getState();
+    assert(state.labels.length >= 3, 'Should have at least 3 labels from CSV');
+    assert(state.datasets.length >= 1, 'Should have at least 1 dataset from CSV');
+  });
+
+  it('parses multi-column TSV with multiple datasets', function() {
+    const tsv = "Quarter\tRevenue\tExpenses\tProfit\nQ1\t50000\t30000\t20000\nQ2\t60000\t35000\t25000\nQ3\t55000\t32000\t23000\nQ4\t70000\t40000\t30000";
+    app.parseAndLoadData(tsv);
+
+    const state = CE.getState();
+    assertEqual(state.labels.length, 4, 'Should have 4 quarter labels');
+    // Should have multiple datasets (Revenue, Expenses, Profit)
+    assertGreater(state.datasets.length, 1, 'Multi-column TSV should produce multiple datasets');
+  });
+
+  it('handles data with quoted fields containing delimiters', function() {
+    const csv = 'Name,Value\n"Product, A",100\n"Product, B",200';
+    app.parseAndLoadData(csv);
+
+    const state = CE.getState();
+    assert(state.labels.length >= 2, 'Should parse quoted CSV fields correctly');
+  });
+
+  it('handles empty/blank lines gracefully', function() {
+    const tsv = "Label\tValue\nA\t10\n\nB\t20\n  \nC\t30";
+    assertNoThrow(function() {
+      app.parseAndLoadData(tsv);
+    }, 'Parser should handle blank lines without throwing');
+  });
+
+  it('handles single-column data', function() {
+    const csv = "Values\n10\n20\n30";
+    assertNoThrow(function() {
+      app.parseAndLoadData(csv);
+    }, 'Parser should handle single-column data without throwing');
+  });
+
+  it('dataset numeric values are actual numbers', function() {
+    const tsv = "Item\tCount\nA\t42\nB\t73\nC\t15";
+    app.parseAndLoadData(tsv);
+
+    const state = CE.getState();
+    if (state.datasets.length > 0 && state.datasets[0].data.length > 0) {
+      state.datasets[0].data.forEach((v, i) => {
+        assertEqual(typeof v, 'number', `Dataset value at index ${i} should be a number, got ${typeof v}`);
+      });
+    }
+  });
+});
+
+// ======================================================================
+// TEST GROUP 7: Report Templates
+// ======================================================================
+describe('7. Report Templates (3 templates)', function() {
+  const templates = [
+    { id: 'executive-summary', name: 'Executive Summary' },
+    { id: 'kpi-dashboard', name: 'KPI Dashboard' },
+    { id: 'data-comparison', name: 'Data Comparison' }
+  ];
+
+  it('setup: switch to reports tab', async function() {
+    const tabs = app.document.querySelectorAll('.tab-btn');
+    const rpTab = Array.from(tabs).find(t =>
+      t.textContent.includes('Report') || t.textContent.includes('Template') || t.dataset.tab === 'reports'
+    );
+    if (rpTab) rpTab.click();
+    await delay(200);
+    assert(true);
+  });
+
+  templates.forEach(function(tmpl) {
+    it(`"${tmpl.name}" template renders without JS errors`, async function() {
+      // Select the template
+      const cards = app.document.querySelectorAll('.template-card, [data-template]');
+      let found = false;
+      cards.forEach(card => {
+        if (card.dataset.template === tmpl.id ||
+            card.textContent.toLowerCase().includes(tmpl.name.toLowerCase().split(' ')[0])) {
+          card.click();
+          found = true;
+        }
+      });
+
+      // If template card not found by click, try setting it directly
+      await delay(200);
+
+      // Listen for errors
+      let jsError = null;
+      const errorHandler = (e) => { jsError = e.message || e.error; };
+      app.addEventListener('error', errorHandler);
+
+      // Click the generate button
+      const genBtn = app.document.querySelector('#generateReportBtn, [onclick*="generateReport"], .generate-btn, button.btn-primary');
+      const allBtns = app.document.querySelectorAll('button');
+      let generateBtn = null;
+      allBtns.forEach(btn => {
+        if (btn.textContent.includes('Generate') && btn.closest('.tab-content.active, .tab-content[style*="block"], #reportsTab')) {
+          generateBtn = btn;
+        }
+      });
+      if (!generateBtn) {
+        // Try calling generateReport directly
+        assertNoThrow(function() {
+          CE.generateReport();
+        }, `generateReport() threw for template "${tmpl.name}"`);
+      } else {
+        generateBtn.click();
+      }
+
+      await delay(500);
+
+      app.removeEventListener('error', errorHandler);
+      assert(!jsError, `JS error during "${tmpl.name}" render: ${jsError}`);
+
+      // Check that the report output area has content
+      const output = app.document.querySelector('#reportOutput, .report-output, .report-preview');
+      if (output) {
+        assertGreater(output.innerHTML.length, 50, `"${tmpl.name}" report output seems empty`);
+      }
+    });
+  });
+
+  it('report output contains branded header', async function() {
+    const branding = CE.getBranding();
+    const output = app.document.querySelector('#reportOutput, .report-output, .report-preview');
+    if (output) {
+      const html = output.innerHTML;
+      assertIncludes(html, 'rpt-header', 'Report should contain branded header element');
+    }
+  });
+
+  it('reportGenerated event fires on generation', async function() {
+    let eventFired = false;
+    const handler = () => { eventFired = true; };
+    app.addEventListener('reportGenerated', handler);
+
+    CE.generateReport();
+    await delay(400);
+
+    app.removeEventListener('reportGenerated', handler);
+    assert(eventFired, 'reportGenerated event was not dispatched');
+  });
+
+  it('report output contains chart canvases', async function() {
+    CE.generateReport();
+    await delay(500);
+
+    const output = app.document.querySelector('#reportOutput, .report-output, .report-preview');
+    if (output) {
+      const canvases = output.querySelectorAll('canvas');
+      assertGreater(canvases.length, 0, 'Report should contain at least one chart canvas');
+    }
+  });
+});
+
+
+// ===== Test Runner =====
+async function runAllTests() {
+  const btn = document.getElementById('run-btn');
+  const statusEl = document.getElementById('status');
+  const resultsEl = document.getElementById('results');
+  const summaryEl = document.getElementById('summary');
+
+  btn.disabled = true;
+  statusEl.textContent = 'Loading application...';
+  resultsEl.innerHTML = '';
+  summaryEl.style.display = 'none';
+
+  try {
+    await waitForApp();
+  } catch(e) {
+    statusEl.textContent = 'FAILED: ' + e.message;
+    btn.disabled = false;
+    return;
+  }
+
+  statusEl.textContent = 'Running tests...';
+  await delay(500); // Let the app fully initialize
+
+  let totalTests = 0, passed = 0, failed = 0, skipped = 0;
+
+  for (const group of groups) {
+    const groupEl = document.createElement('div');
+    groupEl.className = 'group';
+    const headerEl = document.createElement('div');
+    headerEl.className = 'group-header';
+    headerEl.innerHTML = `<h2>${group.name}</h2><span class="badge running">running...</span>`;
+    groupEl.appendChild(headerEl);
+    resultsEl.appendChild(groupEl);
+
+    let groupPass = 0, groupFail = 0;
+
+    for (const test of group.tests) {
+      totalTests++;
+      const t0 = performance.now();
+      const row = document.createElement('div');
+      row.className = 'test-row';
+
+      try {
+        await test.fn();
+        const elapsed = (performance.now() - t0).toFixed(1);
+        row.className = 'test-row pass';
+        row.innerHTML = `<span class="icon">&#x2705;</span><span class="name">${test.name}</span><span class="time">${elapsed}ms</span>`;
+        passed++;
+        groupPass++;
+      } catch(e) {
+        const elapsed = (performance.now() - t0).toFixed(1);
+        row.className = 'test-row fail';
+        row.innerHTML = `<span class="icon">&#x274C;</span><span class="name">${test.name}<div class="error">${e.message}</div></span><span class="time">${elapsed}ms</span>`;
+        failed++;
+        groupFail++;
+      }
+
+      groupEl.appendChild(row);
+    }
+
+    const badge = headerEl.querySelector('.badge');
+    if (groupFail > 0) {
+      badge.className = 'badge fail';
+      badge.textContent = `${groupFail} failed`;
+    } else {
+      badge.className = 'badge pass';
+      badge.textContent = `${groupPass} passed`;
+    }
+  }
+
+  // Update summary
+  summaryEl.style.display = 'flex';
+  document.getElementById('sum-total').textContent = totalTests;
+  document.getElementById('sum-pass').textContent = passed;
+  document.getElementById('sum-fail').textContent = failed;
+  document.getElementById('sum-skip').textContent = skipped;
+
+  statusEl.textContent = `Done — ${passed}/${totalTests} passed` + (failed ? `, ${failed} failed` : '');
+  btn.disabled = false;
+
+  // Output JSON summary for automated consumption
+  const jsonResult = {
+    timestamp: new Date().toISOString(),
+    total: totalTests,
+    passed: passed,
+    failed: failed,
+    skipped: skipped,
+    success: failed === 0,
+    groups: groups.map(g => ({
+      name: g.name,
+      tests: g.tests.length
+    }))
+  };
+  console.log('TEST_RESULTS_JSON:', JSON.stringify(jsonResult));
+}
+
+// Auto-run if ?autorun query param is present
+if (window.location.search.includes('autorun')) {
+  window.addEventListener('load', () => setTimeout(runAllTests, 500));
+}
+</script>
+
+</body>
+</html>

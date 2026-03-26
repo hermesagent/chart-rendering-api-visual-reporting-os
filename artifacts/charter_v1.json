@@ -1,0 +1,101 @@
+{
+  "artifact_type": "charter",
+  "version": "1.0",
+  "title": "Chart Rendering API & Visual Reporting OS",
+  "vision": "Deliver a unified, self-contained web platform that serves as the infrastructure layer for generating charts, dashboards, PDFs, and branded data visuals anywhere \u2014 via API or no-code workflows \u2014 replacing fragmented charting tools with a single visual reporting operating system.",
+  "objectives": [
+    "Build a single-page, self-contained web tool (HTML/CSS/JS) that renders charts and visual reports entirely client-side",
+    "Provide an interactive API playground that lets users define chart configurations and preview rendered output in real time",
+    "Support multiple chart types (bar, line, pie, area, scatter, radar) with customizable theming and branding options",
+    "Enable export of generated visuals to PNG, SVG, and PDF formats directly from the browser",
+    "Implement a no-code workflow interface with template selection, data input, and one-click generation",
+    "Include embeddable output snippets (iframe/img URLs) for use in emails, SaaS products, and internal tools",
+    "Deliver clear on-page usage instructions, documentation, and example configurations",
+    "Ensure the tool works as a static file served at any path URL with zero external dependencies (no database, no auth)"
+  ],
+  "stakeholders": [
+    {
+      "role": "Product Manager",
+      "responsibilities": [
+        "Define feature scope and prioritization",
+        "Validate charter objectives against user needs",
+        "Accept or reject delivered increments"
+      ]
+    },
+    {
+      "role": "Architect",
+      "responsibilities": [
+        "Design the single-page application architecture",
+        "Select client-side charting and PDF libraries",
+        "Define data flow for API simulation and export pipelines"
+      ]
+    },
+    {
+      "role": "Frontend Developer",
+      "responsibilities": [
+        "Implement the self-contained HTML/CSS/JS application",
+        "Integrate charting library (e.g., Chart.js or similar)",
+        "Build the no-code UI, template engine, and export functionality"
+      ]
+    },
+    {
+      "role": "QA / Reviewer",
+      "responsibilities": [
+        "Verify chart rendering accuracy across chart types",
+        "Test export outputs (PNG, SVG, PDF) for quality and correctness",
+        "Validate static-file deployment and cross-browser compatibility"
+      ]
+    },
+    {
+      "role": "End User",
+      "responsibilities": [
+        "Provide feedback on usability and chart quality",
+        "Report bugs or missing chart types"
+      ]
+    }
+  ],
+  "success_criteria": [
+    "Application loads and functions fully from a single static HTML file with no server-side dependencies",
+    "Users can configure and render at least 6 chart types (bar, line, pie, area, scatter, radar) via on-page controls",
+    "Charts can be exported to PNG, SVG, and PDF formats from the browser",
+    "A simulated API interface accepts JSON chart definitions and returns rendered previews",
+    "At least 3 pre-built report templates are available for no-code visual generation",
+    "Branding customization (colors, logos, fonts) is functional and reflected in all outputs",
+    "On-page documentation and usage instructions are clear enough for a first-time user to generate a chart within 2 minutes",
+    "The tool renders correctly in Chrome, Firefox, Safari, and Edge"
+  ],
+  "constraints": [
+    "Budget must not exceed $0.50 USD",
+    "Implementation must complete within a 300-second execution window",
+    "Must be a single-page web tool \u2014 self-contained HTML, CSS, and JS only",
+    "No external database, authentication, or server-side runtime required",
+    "Must be deployable as a static file served at any path URL",
+    "No third-party SaaS dependencies at runtime; all libraries must be bundled or loaded from public CDNs"
+  ],
+  "assumptions": [
+    {
+      "assumption": "A client-side charting library is acceptable for chart rendering",
+      "default": "Chart.js loaded from a public CDN"
+    },
+    {
+      "assumption": "PDF generation can be handled entirely in the browser",
+      "default": "Use jsPDF or html2canvas for client-side PDF export"
+    },
+    {
+      "assumption": "API mode is simulated client-side rather than requiring a live backend",
+      "default": "JSON input is parsed in-browser and rendered to canvas/SVG"
+    },
+    {
+      "assumption": "White-label branding is limited to colors, logo URL, and font selection",
+      "default": "Provide a branding panel with hex color pickers, logo URL input, and a font dropdown"
+    },
+    {
+      "assumption": "Templates are predefined and bundled within the HTML file",
+      "default": "Include 3 built-in templates: executive summary, KPI dashboard, and data comparison report"
+    },
+    {
+      "assumption": "Target browsers support modern ES6+ and Canvas API",
+      "default": "Support latest two versions of Chrome, Firefox, Safari, and Edge"
+    }
+  ]
+}

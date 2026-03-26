@@ -1,0 +1,380 @@
+{
+  "summary": {
+    "timestamp": "2026-03-26T10:00:19.320Z",
+    "total": 49,
+    "passed": 49,
+    "failed": 0,
+    "skipped": 0,
+    "success": true,
+    "groups": [
+      {
+        "name": "1. Chart Type Rendering (6 types)",
+        "tests": 6
+      },
+      {
+        "name": "2. Branding Propagation",
+        "tests": 6
+      },
+      {
+        "name": "3. JSON Schema Validation",
+        "tests": 11
+      },
+      {
+        "name": "4. Export Formats (PNG, SVG, PDF)",
+        "tests": 5
+      },
+      {
+        "name": "5. Embed Snippets",
+        "tests": 7
+      },
+      {
+        "name": "6. TSV / Spreadsheet Parsing",
+        "tests": 7
+      },
+      {
+        "name": "7. Report Templates (3 templates)",
+        "tests": 7
+      }
+    ]
+  },
+  "details": [
+    {
+      "group": "1. Chart Type Rendering (6 types)",
+      "badge": "6 passed",
+      "tests": [
+        {
+          "name": "renders \"bar\" chart without errors",
+          "status": "PASS",
+          "time": "318.4ms",
+          "error": null
+        },
+        {
+          "name": "renders \"line\" chart without errors",
+          "status": "PASS",
+          "time": "322.9ms",
+          "error": null
+        },
+        {
+          "name": "renders \"pie\" chart without errors",
+          "status": "PASS",
+          "time": "319.3ms",
+          "error": null
+        },
+        {
+          "name": "renders \"area\" chart without errors",
+          "status": "PASS",
+          "time": "317.5ms",
+          "error": null
+        },
+        {
+          "name": "renders \"scatter\" chart without errors",
+          "status": "PASS",
+          "time": "334.1ms",
+          "error": null
+        },
+        {
+          "name": "renders \"radar\" chart without errors",
+          "status": "PASS",
+          "time": "320.9ms",
+          "error": null
+        }
+      ]
+    },
+    {
+      "group": "2. Branding Propagation",
+      "badge": "6 passed",
+      "tests": [
+        {
+          "name": "setBranding updates branding state",
+          "status": "PASS",
+          "time": "0.7ms",
+          "error": null
+        },
+        {
+          "name": "branding propagates to CSS custom properties",
+          "status": "PASS",
+          "time": "30.1ms",
+          "error": null
+        },
+        {
+          "name": "branding propagates to chart config colors",
+          "status": "PASS",
+          "time": "211.1ms",
+          "error": null
+        },
+        {
+          "name": "branding propagates to SVG export",
+          "status": "PASS",
+          "time": "418.7ms",
+          "error": null
+        },
+        {
+          "name": "branding fires brandingChanged event",
+          "status": "PASS",
+          "time": "0.7ms",
+          "error": null
+        },
+        {
+          "name": "restores default branding after tests",
+          "status": "PASS",
+          "time": "0.5ms",
+          "error": null
+        }
+      ]
+    },
+    {
+      "group": "3. JSON Schema Validation",
+      "badge": "11 passed",
+      "tests": [
+        {
+          "name": "valid chart definition produces no errors",
+          "status": "PASS",
+          "time": "601.8ms",
+          "error": null
+        },
+        {
+          "name": "catches missing \"type\" field",
+          "status": "PASS",
+          "time": "500.7ms",
+          "error": null
+        },
+        {
+          "name": "catches missing \"labels\" field",
+          "status": "PASS",
+          "time": "500.6ms",
+          "error": null
+        },
+        {
+          "name": "catches missing \"datasets\" field",
+          "status": "PASS",
+          "time": "501.0ms",
+          "error": null
+        },
+        {
+          "name": "catches invalid chart type value",
+          "status": "PASS",
+          "time": "500.5ms",
+          "error": null
+        },
+        {
+          "name": "catches invalid JSON syntax with error message",
+          "status": "PASS",
+          "time": "500.7ms",
+          "error": null
+        },
+        {
+          "name": "warns about additional unknown properties",
+          "status": "PASS",
+          "time": "500.6ms",
+          "error": null
+        },
+        {
+          "name": "catches invalid hex color pattern",
+          "status": "PASS",
+          "time": "500.8ms",
+          "error": null
+        },
+        {
+          "name": "catches empty datasets array",
+          "status": "PASS",
+          "time": "500.6ms",
+          "error": null
+        },
+        {
+          "name": "warns about dataset length mismatch with labels",
+          "status": "PASS",
+          "time": "500.7ms",
+          "error": null
+        },
+        {
+          "name": "getPlaygroundSchema returns valid schema object",
+          "status": "PASS",
+          "time": "0.1ms",
+          "error": null
+        }
+      ]
+    },
+    {
+      "group": "4. Export Formats (PNG, SVG, PDF)",
+      "badge": "5 passed",
+      "tests": [
+        {
+          "name": "setup: renders a chart for export tests",
+          "status": "PASS",
+          "time": "506.4ms",
+          "error": null
+        },
+        {
+          "name": "exportSVG produces valid SVG blob",
+          "status": "PASS",
+          "time": "9.5ms",
+          "error": null
+        },
+        {
+          "name": "exportPNG produces valid PNG data URL",
+          "status": "PASS",
+          "time": "5.6ms",
+          "error": null
+        },
+        {
+          "name": "exportPDF produces a PDF (jsPDF available)",
+          "status": "PASS",
+          "time": "6.9ms",
+          "error": null
+        },
+        {
+          "name": "exportPDF output starts with PDF magic bytes",
+          "status": "PASS",
+          "time": "2.8ms",
+          "error": null
+        }
+      ]
+    },
+    {
+      "group": "5. Embed Snippets",
+      "badge": "7 passed",
+      "tests": [
+        {
+          "name": "setup: ensure chart is rendered",
+          "status": "PASS",
+          "time": "309.4ms",
+          "error": null
+        },
+        {
+          "name": "iframe embed produces well-formed HTML with iframe tag",
+          "status": "PASS",
+          "time": "0.4ms",
+          "error": null
+        },
+        {
+          "name": "SVG embed produces well-formed SVG",
+          "status": "PASS",
+          "time": "6.6ms",
+          "error": null
+        },
+        {
+          "name": "data URI embed produces valid PNG base64 string",
+          "status": "PASS",
+          "time": "5.9ms",
+          "error": null
+        },
+        {
+          "name": "img URL embed produces well-formed",
+          "status": "PASS",
+          "time": "6.1ms",
+          "error": null
+        },
+        {
+          "name": "embed with no canvas returns fallback",
+          "status": "PASS",
+          "time": "0.1ms",
+          "error": null
+        },
+        {
+          "name": "all embed formats produce non-empty output",
+          "status": "PASS",
+          "time": "17.0ms",
+          "error": null
+        }
+      ]
+    },
+    {
+      "group": "6. TSV / Spreadsheet Parsing",
+      "badge": "7 passed",
+      "tests": [
+        {
+          "name": "parses basic TSV (tab-delimited) data correctly",
+          "status": "PASS",
+          "time": "2.1ms",
+          "error": null
+        },
+        {
+          "name": "parses CSV (comma-delimited) data correctly",
+          "status": "PASS",
+          "time": "0.5ms",
+          "error": null
+        },
+        {
+          "name": "parses multi-column TSV with multiple datasets",
+          "status": "PASS",
+          "time": "0.7ms",
+          "error": null
+        },
+        {
+          "name": "handles data with quoted fields containing delimiters",
+          "status": "PASS",
+          "time": "0.4ms",
+          "error": null
+        },
+        {
+          "name": "handles empty/blank lines gracefully",
+          "status": "PASS",
+          "time": "0.3ms",
+          "error": null
+        },
+        {
+          "name": "handles single-column data",
+          "status": "PASS",
+          "time": "0.2ms",
+          "error": null
+        },
+        {
+          "name": "dataset numeric values are actual numbers",
+          "status": "PASS",
+          "time": "0.4ms",
+          "error": null
+        }
+      ]
+    },
+    {
+      "group": "7. Report Templates (3 templates)",
+      "badge": "7 passed",
+      "tests": [
+        {
+          "name": "setup: switch to reports tab",
+          "status": "PASS",
+          "time": "200.5ms",
+          "error": null
+        },
+        {
+          "name": "\"Executive Summary\" template renders without JS errors",
+          "status": "PASS",
+          "time": "704.4ms",
+          "error": null
+        },
+        {
+          "name": "\"KPI Dashboard\" template renders without JS errors",
+          "status": "PASS",
+          "time": "704.5ms",
+          "error": null
+        },
+        {
+          "name": "\"Data Comparison\" template renders without JS errors",
+          "status": "PASS",
+          "time": "820.2ms",
+          "error": null
+        },
+        {
+          "name": "report output contains branded header",
+          "status": "PASS",
+          "time": "0.3ms",
+          "error": null
+        },
+        {
+          "name": "reportGenerated event fires on generation",
+          "status": "PASS",
+          "time": "403.8ms",
+          "error": null
+        },
+        {
+          "name": "report output contains chart canvases",
+          "status": "PASS",
+          "time": "826.1ms",
+          "error": null
+        }
+      ]
+    }
+  ],
+  "pageErrors": [],
+  "timestamp": "2026-03-26T10:00:20Z"
+}

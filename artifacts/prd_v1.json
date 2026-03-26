@@ -1,0 +1,213 @@
+{
+  "artifact_type": "prd",
+  "version": "1.0",
+  "title": "Chart Rendering API & Visual Reporting OS",
+  "overview": "A single-page, self-contained web application (one HTML file with inline CSS and JS) that serves as a chart rendering and automated reporting platform. It generates interactive charts, branded reports, and visual assets entirely client-side with zero server-side dependencies. The tool unifies chart generation, templating, export, embedding, and white-label reporting in one platform, targeting use cases such as emails, PDFs, SaaS product embeds, slide decks, and internal dashboards. Comparable to QuickChart but expanded into a full visual reporting operating system with no-code workflows and an API playground.",
+  "objectives": [
+    "Deliver a single self-contained HTML file under 2 MB with inline CSS and JS that operates with zero server-side dependencies",
+    "Support six or more chart types (bar, line, pie, area, scatter, radar) with full customization controls and sub-second live preview",
+    "Bundle three production-ready report templates: executive summary, KPI dashboard, and data comparison report",
+    "Provide browser-native export to PNG (2\u00d7 resolution), SVG, and multi-page PDF without server round-trips",
+    "Generate embeddable output snippets (iframe, inline SVG, data URI, image URL) for every chart",
+    "Implement a real-time API playground with JSON schema validation and instant chart rendering",
+    "Build a no-code workflow interface with template picker, paste-from-spreadsheet editor, drag-and-drop field mapping, and one-click report generation",
+    "Include a white-label branding panel that propagates consistently across all charts, templates, and exports",
+    "Embed comprehensive on-page documentation enabling a new user to generate and export a branded chart within two minutes",
+    "Ensure cross-browser compatibility across the latest two versions of Chrome, Firefox, Safari, and Edge on desktop and tablet viewports"
+  ],
+  "user_stories": [
+    {
+      "id": "US-01",
+      "as_a": "business analyst",
+      "i_want": "to select from at least six chart types (bar, line, pie, area, scatter, radar) and configure them through intuitive on-page controls",
+      "so_that": "I can visualize my data in the most appropriate format without writing code",
+      "acceptance_criteria": [
+        "All six chart types (bar, line, pie, area, scatter, radar) are available from a chart type selector",
+        "Each chart type exposes controls for colors, labels, legends, axis formatting, tooltips, and responsive sizing",
+        "Changing any configuration parameter updates the live preview in under one second",
+        "Charts render correctly on desktop and tablet viewports without visible lag"
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-02",
+      "as_a": "non-technical user",
+      "i_want": "to paste tabular data from a spreadsheet, map fields via drag-and-drop, and generate a branded report with one click",
+      "so_that": "I can produce professional reports without any coding or data transformation skills",
+      "acceptance_criteria": [
+        "A paste-from-clipboard table parser correctly ingests tab-separated and comma-separated data",
+        "A drag-and-drop interface allows mapping parsed columns to chart axes and data series",
+        "A template picker presents the three bundled report templates with visual previews",
+        "One-click generation produces a fully branded, multi-chart report layout",
+        "Branding (colors, logo, font) from the branding panel is applied automatically"
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-03",
+      "as_a": "developer",
+      "i_want": "to author a JSON chart definition in an API playground, receive instant schema validation with descriptive errors, and preview the rendered chart live",
+      "so_that": "I can prototype chart configurations programmatically and integrate them into my applications",
+      "acceptance_criteria": [
+        "The API playground accepts JSON input and validates it against the documented chart schema",
+        "Invalid JSON produces actionable, descriptive error messages identifying the specific issue",
+        "Valid JSON definitions render to a live chart preview in under one second for payloads up to 1,000 data points",
+        "Users can copy generated embed snippets (iframe, inline SVG, data URI) and shareable data URIs directly from the playground"
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-04",
+      "as_a": "marketing manager",
+      "i_want": "to configure white-label branding with my company's colors, logo, and fonts and have it applied consistently everywhere",
+      "so_that": "all charts, reports, and exports match our corporate identity without manual re-application",
+      "acceptance_criteria": [
+        "A branding panel provides hex color pickers for primary, secondary, and accent colors",
+        "A logo URL input shows a live preview of the uploaded logo",
+        "A font selector offers 10+ web-safe and Google Fonts options",
+        "Branding changes propagate to all chart renders, report templates, and exported files automatically",
+        "Exported PNG, SVG, and PDF files reflect the configured branding accurately"
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-05",
+      "as_a": "report author",
+      "i_want": "to select a report template, populate it with my data and charts, and produce a polished multi-chart layout",
+      "so_that": "I can distribute professional-quality reports to stakeholders",
+      "acceptance_criteria": [
+        "Executive summary template renders narrative blocks with supporting charts",
+        "KPI dashboard template renders metric cards with sparklines and trend indicators",
+        "Data comparison template renders side-by-side charts paired with summary tables",
+        "All templates produce layouts visually suitable for professional distribution",
+        "Templates apply branding consistently without manual intervention"
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-06",
+      "as_a": "developer integrating charts into a SaaS product",
+      "i_want": "to generate embeddable output snippets for any chart I create",
+      "so_that": "I can paste chart embeds into emails, dashboards, slide decks, and external HTML pages",
+      "acceptance_criteria": [
+        "Each rendered chart produces iframe markup, inline SVG, base64 data URI, and copyable image URL",
+        "Embed snippets render correctly when pasted into an external HTML page",
+        "Embed snippets render correctly in major email clients (Gmail, Outlook)",
+        "A one-click copy button is provided for each embed format"
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-07",
+      "as_a": "user needing offline or print-ready assets",
+      "i_want": "to export charts and reports to PNG, SVG, and PDF directly from the browser",
+      "so_that": "I can use high-quality visuals in presentations, documents, and print materials without server dependencies",
+      "acceptance_criteria": [
+        "PNG export produces images at 2\u00d7 device resolution or higher",
+        "SVG export produces clean, scalable vector output",
+        "PDF export generates multi-page documents via jsPDF and html2canvas",
+        "All exports complete entirely client-side with no server round-trip",
+        "Exported files reflect current branding settings"
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-08",
+      "as_a": "first-time user with no prior exposure to the tool",
+      "i_want": "to follow on-page documentation and a guided tour to generate and export a branded chart",
+      "so_that": "I can become productive within two minutes without consulting external resources",
+      "acceptance_criteria": [
+        "A quick-start walkthrough is accessible directly on the page",
+        "Annotated JSON configuration examples are provided",
+        "Contextual tooltips appear on every input control",
+        "A guided first-run tour walks the user through chart creation and export",
+        "A new user can generate and export a branded chart within two minutes following the documentation",
+        "No external documentation site or separate README is required"
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-09",
+      "as_a": "IT administrator",
+      "i_want": "to deploy the tool by placing a single HTML file on any static hosting path",
+      "so_that": "I can serve the tool without configuring servers, URL rewriting, databases, or authentication",
+      "acceptance_criteria": [
+        "The application is a single HTML file with all CSS and JS inlined",
+        "The file loads and operates correctly at any arbitrary path URL",
+        "No server, database, authentication, or build toolchain is required",
+        "Page loads in under three seconds on a 25 Mbps connection with cold CDN loads",
+        "Total HTML file size is under 2 MB"
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-10",
+      "as_a": "user entering data manually",
+      "i_want": "to input data through a JSON editor, a paste-from-clipboard table parser, or a form-based field entry interface",
+      "so_that": "I can choose the data entry method most convenient for my workflow",
+      "acceptance_criteria": [
+        "A JSON editor accepts and parses well-formed JSON data input",
+        "A paste-from-clipboard parser handles tab-separated and comma-separated tabular data",
+        "A form-based interface allows manual field-by-field data entry",
+        "All three input methods feed data into the same chart rendering pipeline"
+      ],
+      "priority": "must"
+    },
+    {
+      "id": "US-11",
+      "as_a": "user on different browsers and devices",
+      "i_want": "the tool to render correctly and perform smoothly on Chrome, Firefox, Safari, and Edge on desktop and tablet",
+      "so_that": "I have a consistent experience regardless of my browser or device",
+      "acceptance_criteria": [
+        "The tool renders correctly in the latest two versions of Chrome, Firefox, Safari, and Edge",
+        "No visible lag during chart rendering or UI interactions on desktop and tablet viewports",
+        "Responsive layout adapts appropriately to tablet screen sizes"
+      ],
+      "priority": "must"
+    }
+  ],
+  "constraints": [
+    "Must be a single self-contained HTML file with inline CSS and JS \u2014 no multi-file build output, no server-side runtime, no external configuration files",
+    "Total HTML file size must remain under 2 MB",
+    "No external database, authentication service, or backend API is permitted; all processing occurs client-side",
+    "Third-party libraries must be loaded from public CDNs (cdnjs, unpkg, jsdelivr) or bundled inline \u2014 no proprietary SaaS dependencies at runtime",
+    "The tool must be deployable as a static file at any arbitrary path URL without path-specific configuration or URL rewriting",
+    "All development must complete within the allocated computational budget of $0.50 USD and a 300-second execution window per build cycle",
+    "Page load time must be under three seconds on a 25 Mbps connection with all CDN libraries cold-loaded",
+    "Usage instructions must be embedded directly on the page \u2014 no external documentation site or separate README",
+    "Overall project budget constraint: $0.75 USD maximum"
+  ],
+  "assumptions": [
+    {
+      "assumption": "Users supply their own data manually; no live database connectors, API integrations, or file-upload parsers are included in the initial scope",
+      "default": "Data entry is handled via a JSON editor, a paste-from-clipboard table parser, and a form-based field entry interface",
+      "evidence_tier": "low \u2014 inferred from directive scope"
+    },
+    {
+      "assumption": "Report templates are predefined and bundled within the HTML file; users select and populate them but do not create new template layouts",
+      "default": "Three built-in templates ship with the tool: executive summary (narrative + charts), KPI dashboard (metric cards + sparklines), and data comparison report (side-by-side charts with tables)",
+      "evidence_tier": "low \u2014 inferred from directive scope"
+    },
+    {
+      "assumption": "The tool is designed for moderate data volumes typical of business reporting, not large-scale data visualization",
+      "default": "Performance is optimized for datasets up to 10,000 data points per chart; larger datasets may degrade rendering speed and are outside the supported scope",
+      "evidence_tier": "low \u2014 inferred from directive scope"
+    },
+    {
+      "assumption": "API-mode functionality is simulated client-side rather than requiring a live backend endpoint",
+      "default": "JSON input is parsed and validated in-browser against a bundled schema; valid definitions render to canvas/SVG immediately with error feedback for invalid input",
+      "evidence_tier": "low \u2014 inferred from directive scope"
+    },
+    {
+      "assumption": "Chart.js is the primary charting library, loaded from CDN, as it supports all six required chart types and fits within the size constraints",
+      "default": "Chart.js latest stable version loaded from cdnjs or jsdelivr CDN",
+      "evidence_tier": "low \u2014 inferred from technical requirements"
+    },
+    {
+      "assumption": "jsPDF and html2canvas are used for PDF export as explicitly mentioned in the directive",
+      "default": "Both libraries loaded from public CDN at runtime",
+      "evidence_tier": "medium \u2014 explicitly stated in directive"
+    }
+  ],
+  "open_questions": []
+}

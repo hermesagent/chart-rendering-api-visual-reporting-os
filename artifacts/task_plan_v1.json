@@ -1,0 +1,365 @@
+{
+  "artifact_type": "task_plan",
+  "version": "1.0",
+  "title": "Chart Rendering API & Visual Reporting OS - Implementation Task Plan",
+  "rationale": "This plan decomposes the single-file web application into layered implementation tasks ordered by dependency: foundation/scaffold first, then core charting engine, then higher-level features (branding, templates, export, playground, embed, docs). Each task targets a specific functional slice, stays within the single-HTML constraint, and is sized to fit the $0.50/300s build budget. QA tasks validate cross-browser behavior, performance, and acceptance criteria from the PRD.",
+  "tasks": [
+    {
+      "id": "plan-task-1",
+      "task_type": "scaffold_html",
+      "objective": "Create the single HTML file skeleton with inline CSS layout (responsive grid, tab navigation for sections: Chart Builder, API Playground, Report Templates, Branding, Docs), CDN script tags for Chart.js, jsPDF, html2canvas, and Google Fonts. Establish the global app state object and module pattern for all inline JS. Ensure the file loads under 2 MB and renders the empty shell in under 3 seconds.",
+      "assigned_role": "engineering",
+      "dependency_ids": [],
+      "priority": 1,
+      "constraints": {
+        "single_file": true,
+        "max_size_bytes": 2097152,
+        "cdn_only": [
+          "cdnjs",
+          "unpkg",
+          "jsdelivr"
+        ]
+      },
+      "artifact_targets": [
+        "index.html"
+      ]
+    },
+    {
+      "id": "plan-task-2",
+      "task_type": "implement_feature",
+      "objective": "Implement the core chart rendering engine supporting six chart types (bar, line, pie, area, scatter, radar) via Chart.js. Build the chart configuration UI with controls for colors, labels, legends, axis formatting, tooltips, and responsive sizing. Render charts into a preview canvas with sub-second live updates on any parameter change.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-1"
+      ],
+      "priority": 2,
+      "constraints": {
+        "chart_types_min": 6,
+        "live_preview_ms": 1000
+      },
+      "artifact_targets": [
+        "index.html"
+      ]
+    },
+    {
+      "id": "plan-task-3",
+      "task_type": "implement_feature",
+      "objective": "Build the no-code data input workflow: a paste-from-spreadsheet tabular data editor that parses TSV/CSV clipboard data into a structured table, drag-and-drop field mapping to assign columns to chart axes/series, and a template picker dropdown. Wire data changes to trigger live chart re-renders.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-2"
+      ],
+      "priority": 3,
+      "constraints": {
+        "no_external_deps": true
+      },
+      "artifact_targets": [
+        "index.html"
+      ]
+    },
+    {
+      "id": "plan-task-4",
+      "task_type": "implement_feature",
+      "objective": "Implement the white-label branding panel: hex color pickers for primary, secondary, and accent colors; a logo URL input with live image preview; a curated font selector with 10+ web-safe and Google Fonts options. Store branding state globally and propagate it to all chart renders, report templates, and export outputs automatically whenever any branding value changes.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-2"
+      ],
+      "priority": 4,
+      "constraints": {
+        "font_options_min": 10
+      },
+      "artifact_targets": [
+        "index.html"
+      ]
+    },
+    {
+      "id": "plan-task-5",
+      "task_type": "implement_feature",
+      "objective": "Build the three production-ready report templates: (1) Executive Summary with narrative text blocks and supporting charts, (2) KPI Dashboard with metric cards, sparklines, and trend indicators, (3) Data Comparison report with side-by-side charts and summary tables. Each template must accept branding customizations and render a polished, multi-chart, professionally distributable layout.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-3",
+        "plan-task-4"
+      ],
+      "priority": 5,
+      "constraints": {
+        "templates_count": 3
+      },
+      "artifact_targets": [
+        "index.html"
+      ]
+    },
+    {
+      "id": "plan-task-6",
+      "task_type": "implement_feature",
+      "objective": "Implement browser-native export to three formats: PNG at 2\u00d7 device resolution via html2canvas, clean SVG extraction from Chart.js canvas, and multi-page PDF generation via jsPDF + html2canvas. Exports must include branding (colors, logo, fonts). Provide download buttons for each format on every chart and report view. All processing must be entirely client-side.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-4",
+        "plan-task-2"
+      ],
+      "priority": 6,
+      "constraints": {
+        "formats": [
+          "png",
+          "svg",
+          "pdf"
+        ],
+        "png_resolution": "2x",
+        "no_server": true
+      },
+      "artifact_targets": [
+        "index.html"
+      ]
+    },
+    {
+      "id": "plan-task-7",
+      "task_type": "implement_feature",
+      "objective": "Implement the real-time API playground: a JSON editor textarea where users author chart definitions, a schema validator that checks input against the documented JSON schema and displays actionable error messages inline, a live preview pane that renders valid definitions in under one second for \u22641,000 data points, and copy buttons for generated embed snippets and shareable data URIs.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-2"
+      ],
+      "priority": 7,
+      "constraints": {
+        "render_time_ms": 1000,
+        "max_data_points": 1000
+      },
+      "artifact_targets": [
+        "index.html"
+      ]
+    },
+    {
+      "id": "plan-task-8",
+      "task_type": "implement_feature",
+      "objective": "Generate embeddable output for every rendered chart: iframe markup with a self-contained data URI src, inline SVG snippet, base64 data URI image, and a copyable image URL placeholder. Each snippet must render correctly when pasted into an external HTML page or email client. Provide a tabbed copy-to-clipboard UI for each embed format.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-6",
+        "plan-task-7"
+      ],
+      "priority": 8,
+      "constraints": {
+        "embed_formats": [
+          "iframe",
+          "svg",
+          "data_uri",
+          "image_url"
+        ]
+      },
+      "artifact_targets": [
+        "index.html"
+      ]
+    },
+    {
+      "id": "plan-task-9",
+      "task_type": "implement_feature",
+      "objective": "Embed comprehensive on-page documentation: a quick-start walkthrough (step-by-step guided flow), annotated JSON configuration examples for each chart type, contextual tooltips on every input control, and a guided first-run tour using a lightweight inline JS tour engine. The documentation must enable a new user to generate and export a branded chart within two minutes without any external resources.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-3",
+        "plan-task-4",
+        "plan-task-6"
+      ],
+      "priority": 9,
+      "constraints": {
+        "time_to_first_chart_minutes": 2,
+        "no_external_docs": true
+      },
+      "artifact_targets": [
+        "index.html"
+      ]
+    },
+    {
+      "id": "plan-task-10",
+      "task_type": "performance_optimization",
+      "objective": "Optimize the final HTML file for performance: lazy-load non-critical sections, minimize inline JS/CSS, ensure total file size is under 2 MB, verify page load under 3 seconds on a 25 Mbps cold-cache connection. Add responsive breakpoints for desktop and tablet viewports. Ensure no visible lag during chart interactions.",
+      "assigned_role": "engineering",
+      "dependency_ids": [
+        "plan-task-8",
+        "plan-task-9"
+      ],
+      "priority": 10,
+      "constraints": {
+        "max_size_bytes": 2097152,
+        "load_time_seconds": 3
+      },
+      "artifact_targets": [
+        "index.html"
+      ]
+    },
+    {
+      "id": "plan-task-11",
+      "task_type": "write_tests",
+      "objective": "Create an inline test suite (or a companion test HTML) that validates: (1) all six chart types render without errors, (2) branding propagates to charts and exports, (3) JSON schema validation catches malformed input with correct error messages, (4) export buttons produce valid PNG/SVG/PDF blobs, (5) embed snippets contain well-formed HTML, (6) paste-from-spreadsheet parses sample TSV correctly, (7) all three report templates render without JS errors.",
+      "assigned_role": "qa",
+      "dependency_ids": [
+        "plan-task-10"
+      ],
+      "priority": 11,
+      "constraints": {
+        "automated": true
+      },
+      "artifact_targets": [
+        "test_results"
+      ]
+    },
+    {
+      "id": "plan-task-12",
+      "task_type": "cross_browser_testing",
+      "objective": "Verify the application renders correctly and performs without visible lag in the latest two versions of Chrome, Firefox, Safari, and Edge on both desktop and tablet viewports. Document any rendering differences and confirm all interactive features (chart controls, drag-and-drop, export, playground) work across all target browsers.",
+      "assigned_role": "qa",
+      "dependency_ids": [
+        "plan-task-10"
+      ],
+      "priority": 12,
+      "constraints": {
+        "browsers": [
+          "chrome",
+          "firefox",
+          "safari",
+          "edge"
+        ],
+        "viewports": [
+          "desktop",
+          "tablet"
+        ]
+      },
+      "artifact_targets": [
+        "test_results"
+      ]
+    },
+    {
+      "id": "plan-task-13",
+      "task_type": "acceptance_validation",
+      "objective": "Run end-to-end acceptance validation against all PRD success criteria: two-minute first-chart time, sub-second preview updates, <3s load time, <2MB file size, correct branding propagation, working exports in all three formats, functional embed snippets, valid report templates, working API playground with schema validation, and static-file deployability at arbitrary path URLs.",
+      "assigned_role": "qa",
+      "dependency_ids": [
+        "plan-task-11",
+        "plan-task-12"
+      ],
+      "priority": 13,
+      "constraints": {},
+      "artifact_targets": [
+        "acceptance_report"
+      ]
+    },
+    {
+      "id": "plan-task-14",
+      "task_type": "review_and_signoff",
+      "objective": "Review the final deliverable against the project charter and PRD. Confirm all functional requirements, constraints (single file, no server, CDN-only libs, <2MB, <3s load), and success criteria are met. Approve for delivery or document remaining gaps with remediation steps.",
+      "assigned_role": "pm",
+      "dependency_ids": [
+        "plan-task-13"
+      ],
+      "priority": 14,
+      "constraints": {},
+      "artifact_targets": [
+        "signoff_report"
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from_id": "plan-task-1",
+      "to_id": "plan-task-2",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-2",
+      "to_id": "plan-task-3",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-2",
+      "to_id": "plan-task-4",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-2",
+      "to_id": "plan-task-7",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-3",
+      "to_id": "plan-task-5",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-4",
+      "to_id": "plan-task-5",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-4",
+      "to_id": "plan-task-6",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-2",
+      "to_id": "plan-task-6",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-6",
+      "to_id": "plan-task-8",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-7",
+      "to_id": "plan-task-8",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-3",
+      "to_id": "plan-task-9",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-4",
+      "to_id": "plan-task-9",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-6",
+      "to_id": "plan-task-9",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-8",
+      "to_id": "plan-task-10",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-9",
+      "to_id": "plan-task-10",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-10",
+      "to_id": "plan-task-11",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-10",
+      "to_id": "plan-task-12",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-11",
+      "to_id": "plan-task-13",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-12",
+      "to_id": "plan-task-13",
+      "type": "blocks"
+    },
+    {
+      "from_id": "plan-task-13",
+      "to_id": "plan-task-14",
+      "type": "blocks"
+    }
+  ]
+}

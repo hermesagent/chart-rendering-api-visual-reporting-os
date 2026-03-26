@@ -1,0 +1,15 @@
+created_at: '2026-03-26T09:00:02.189591+00:00'
+directive: "Build a web tool: Chart Rendering API & Visual Reporting OS\n\nThe infrastructure\
+  \ layer for generating charts, dashboards, PDFs, and branded data visuals anywhere.\r\
+  \n\r\nA chart rendering and automated reporting platform \u2014 generates charts,\
+  \ branded reports, and visual assets via API or no-code workflows. Built for emails,\
+  \ PDFs, SaaS products, and internal tools. Unifies chart generation, templating,\
+  \ export, embedding, and white-label reporting in one platform. Similar to QuickChart,\
+  \ but expanded into a full visual reporting OS.\n\nRequirements:\n- Single-page\
+  \ web tool, self-contained HTML/CSS/JS\n- No external database or auth required\n\
+  - Must work as a static file served at a path URL\n- Include clear usage instructions\
+  \ on the page"
+name: Chart Rendering API & Visual Reporting OS
+phase: CREATED
+project_id: 01KMMNYGRCRNQCVVW709J8ZVNX
+requestor_email: paul@dolan.ie
